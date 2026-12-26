@@ -9,8 +9,8 @@ Draw a room, stand in it, and hear anything you like in there: https://iw978599.
 - **Take it away** as the sound in the room, as the echo alone (an impulse response, for any convolution reverb), or as a
   link to the room.
 - **In [Discobot](https://iw978599.github.io/discobot/)** it speaks the guest protocol: it takes one voice, plays it in the
-  room and sends back what is heard, and the room is kept with each scene. Discobot only lets pages from its own address
-  join when they are on its list (`FIRST_PARTY_GUESTS`), and Hollow is not on it: that is for Discobot's owner to decide.
+  room and sends back what is heard, and the room is kept with each scene. Add it from Discobot's
+  Add Guest dialog, where it is on the list.
 
 ## How it works
 
