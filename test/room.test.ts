@@ -52,7 +52,7 @@ test('the same room is always the same, and a rough look agrees with a careful o
 test('what is drawn of a clap sets off evenly, stays in the room, and changes nothing that is heard', () => {
   const { room } = ROOMS[5], { paths, left } = hear(room, { rays: 900, paths: 100 }); assert.equal(paths.length, 100);
   for (const path of paths) for (let n = 0; n + 2 < path.length; n += 3) { assert.ok(path[n] > -0.01 && path[n] < 66.01 && path[n + 1] > -0.01 && path[n + 1] < 41.01); if (n) assert.ok(path[n + 2] >= path[n - 1]); }
-  assert.ok(Math.abs(10 * Math.log10(energy(left) / energy(hear(room, { rays: 900 }).left))) < 1);
+  assert.deepEqual(left, hear(room, { rays: 900 }).left);
 });
 test('every room is worked out soon enough, stays finite, and leaves no hole in its tail', () => {
   for (const { name, room } of ROOMS) {

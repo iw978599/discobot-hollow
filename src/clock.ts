@@ -1,5 +1,5 @@
 // Which moment of the audio clock is being heard, and when that is on the computer's. Firefox has getOutputTimestamp, but
-// calling it can stop the whole page for good (seen on Linux with version 146, every time in some runs). What it gives there
+// calling it can stop the whole page for good (seen on Linux, on machines with no real sound card). What it gives there
 // is only the two clocks now, less the time to the speakers, so that is worked out here instead.
 interface Stamp { contextTime: number; performanceTime: number }
 const stops = /firefox/i.test(navigator.userAgent);

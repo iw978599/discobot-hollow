@@ -91,8 +91,9 @@ export function hear(room: Room, options: Options = {}): Heard {
   const often = rays * SPEED * Math.PI * wide * wide / space, split = Math.max(1, Math.min(24, Math.ceil(14000 / often))), energy = new Float64Array(MANY), reach = seconds * SPEED;
   const paths: Float32Array[] = [], shown = options.paths ?? 0, wait = Math.PI * (3 - Math.sqrt(5)), falls = BANDS.map(() => new Float64Array(Math.ceil(seconds * 100) + 1));
   // Those before 0 are only to be drawn: they set off level, evenly all the way round, and are not heard.
+  const other = new Chance(3);
   for (let ray = -shown; ray < rays; ray++) {
-    const up = ray < 0 ? 0 : 1 - 2 * (ray + 0.5) / rays, flat = Math.sqrt(1 - up * up), spin = ray < 0 ? 2 * Math.PI * ray / shown : ray * wait + chance.next() * 0.01;
+    const up = ray < 0 ? 0 : 1 - 2 * (ray + 0.5) / rays, flat = Math.sqrt(1 - up * up), spin = ray < 0 ? 2 * Math.PI * ray / shown : ray * wait + chance.next() * 0.01, dice = ray < 0 ? other : chance;
     let x = from[0], y = from[1], z = from[2], dx = flat * Math.cos(spin), dy = flat * Math.sin(spin), dz = up, gone = 0, turns = 0, mirror = true, last = -1;
     energy.fill(each);
     const path = ray < 0 ? [x, y, 0] : null;
@@ -124,10 +125,10 @@ export function hear(room: Room, options: Options = {}): Heard {
       for (let band = 0; band < MANY; band++) { energy[band] *= keeps[band]; if (energy[band] > most) most = energy[band]; }
       if (most < each * 3e-7) break;
       const nx = wall ? wall.nx : 0, ny = wall ? wall.ny : 0, nz = wall ? 0 : hit === many ? 1 : -1;
-      if (chance.next() < scatters) {
+      if (dice.next() < scatters) {
         // Off in any direction, more often straight out than along the wall.
         mirror = false; let lx = 0, ly = 0, lz = 0, long = 0;
-        do { const h = 2 * chance.next() - 1, w = 2 * Math.PI * chance.next(), r = Math.sqrt(1 - h * h); lx = nx + r * Math.cos(w); ly = ny + r * Math.sin(w); lz = nz + h; long = Math.hypot(lx, ly, lz); } while (long < 1e-3);
+        do { const h = 2 * dice.next() - 1, w = 2 * Math.PI * dice.next(), r = Math.sqrt(1 - h * h); lx = nx + r * Math.cos(w); ly = ny + r * Math.sin(w); lz = nz + h; long = Math.hypot(lx, ly, lz); } while (long < 1e-3);
         dx = lx / long; dy = ly / long; dz = lz / long;
       } else { const into = 2 * (dx * nx + dy * ny + dz * nz); dx -= into * nx; dy -= into * ny; dz -= into * nz; }
     }
