@@ -23,7 +23,7 @@ test('a room is chosen, changed by hand and heard, and is kept', async ({ page }
   const wall = page.getByRole('button', { name: /^Wall 7, / }); await wall.click(); await expect(wall).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Glass' }).click(); await expect(page.getByRole('button', { name: 'Wall 7, Glass' })).toBeVisible();
   // Yourself, dragged and then moved by key; and not through a wall.
-  const you = page.getByRole('button', { name: 'You', exact: true }), spot = async () => (await you.boundingBox())!, was = await spot(), many = Number(await page.locator('html').getAttribute('data-heard'));
+  const you = page.getByRole('button', { name: 'You', exact: true }), spot = async () => (await you.boundingBox())!; await page.locator('.plan').scrollIntoViewIfNeeded(); await you.scrollIntoViewIfNeeded(); const was = await spot(), many = Number(await page.locator('html').getAttribute('data-heard'));
   await page.mouse.move(was.x + was.width / 2, was.y + was.height / 2); await page.mouse.down(); await page.mouse.move(was.x + was.width / 2 - 20, was.y + was.height / 2 + 30, { steps: 6 }); await page.mouse.up();
   const moved = await spot(); expect(moved.y - was.y).toBeGreaterThan(20); await heard(page, many + 1);
   await you.focus(); await page.keyboard.press('ArrowRight'); await expect.poll(async () => (await spot()).x).toBeGreaterThan(moved.x);
