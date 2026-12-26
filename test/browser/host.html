@@ -1,13 +1,13 @@
 <!doctype html><title>Pretend Discobot</title><body style="margin:0;background:#222"><iframe id="g" style="width:1180px;max-width:100%;height:620px;border:0" allow="autoplay; microphone"></iframe><script>
-// Enough of Discobot's side of the guest protocol to put a voice through Hollow: a click every second.
-const frame = document.getElementById('g'); window.seen = { ready: null, blocks: 0, loud: 0, late: 0, states: [], chosen: null, first: 0, tail: 0 };
+// Enough of Discobot's side of the guest protocol to put a voice through Hollow: a click every four seconds.
+const frame = document.getElementById('g'); window.seen = { ready: null, blocks: 0, loud: 0, late: 0, states: [], chosen: null, first: 0, tail: 0, clicks: [] };
 const send = (message, transfer) => frame.contentWindow.postMessage({ discobotGuest: 1, ...message }, '*', transfer), wall = () => performance.timeOrigin + performance.now(); window.send = send;
-let source = null, next = 0, clicked = 0;
+let source = null, next = 0, click = 0;
 setInterval(() => {
-  if (!source) return; if (!next) { next = wall() + 400; clicked = 0; }
+  if (!source) return; if (!next) { next = wall() + 400; click = next + 1500; }
   while (next < wall() + 400) {
     const left = new Float32Array(2048), right = new Float32Array(2048);
-    if (!clicked) { clicked = next; left[0] = right[0] = 0.9; seen.click = next; }
+    if (next >= click) { left[0] = right[0] = 0.9; seen.clicks.push(next); click = next + 4000; }
     send({ type: 'input', source, wall: next, sampleRate: 48000, left, right }, [left.buffer, right.buffer]); next += 2048 / 48;
   }
 }, 20);

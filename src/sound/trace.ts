@@ -90,11 +90,12 @@ export function hear(room: Room, options: Options = {}): Heard {
   const asked = options.rays ?? 7000, rays = Math.round(Math.min(asked, Math.max(700, asked * 22000 / (asked * SPEED * Math.PI * wide * wide / space)))), each = 4 * Math.PI / rays;
   const often = rays * SPEED * Math.PI * wide * wide / space, split = Math.max(1, Math.min(24, Math.ceil(14000 / often))), energy = new Float64Array(MANY), reach = seconds * SPEED;
   const paths: Float32Array[] = [], shown = options.paths ?? 0, wait = Math.PI * (3 - Math.sqrt(5)), falls = BANDS.map(() => new Float64Array(Math.ceil(seconds * 100) + 1));
-  for (let ray = 0; ray < rays; ray++) {
-    const up = 1 - 2 * (ray + 0.5) / rays, flat = Math.sqrt(1 - up * up), spin = ray * wait + chance.next() * 0.01;
+  // Those before 0 are only to be drawn: they set off level, evenly all the way round, and are not heard.
+  for (let ray = -shown; ray < rays; ray++) {
+    const up = ray < 0 ? 0 : 1 - 2 * (ray + 0.5) / rays, flat = Math.sqrt(1 - up * up), spin = ray < 0 ? 2 * Math.PI * ray / shown : ray * wait + chance.next() * 0.01;
     let x = from[0], y = from[1], z = from[2], dx = flat * Math.cos(spin), dy = flat * Math.sin(spin), dz = up, gone = 0, turns = 0, mirror = true, last = -1;
     energy.fill(each);
-    const path = ray % Math.max(1, Math.floor(rays / (shown || 1))) === 0 && paths.length < shown ? [x, y, 0] : null;
+    const path = ray < 0 ? [x, y, 0] : null;
     while (gone < reach) {
       let near = Infinity, hit = -1;
       for (let n = 0; n < many; n++) {
@@ -106,7 +107,7 @@ export function hear(room: Room, options: Options = {}): Heard {
       }
       if (dz < 0) { const t = -z / dz; if (t < near && last !== many) { near = t; hit = many; } } else if (dz > 0) { const t = (height - z) / dz; if (t < near && last !== many + 1) { near = t; hit = many + 1; } }
       if (hit < 0) break;
-      if (!mirror || turns > 2) {
+      if (ray >= 0 && (!mirror || turns > 2)) {
         const ox = to[0] - x, oy = to[1] - y, oz = to[2] - z, along = ox * dx + oy * dy + oz * dz, off = wide * wide - (ox * ox + oy * oy + oz * oz - along * along);
         if (off > 0) {
           const half = Math.sqrt(off), start = Math.max(0, along - half), end = Math.min(near, along + half), inside = end - start;
@@ -118,7 +119,7 @@ export function hear(room: Room, options: Options = {}): Heard {
         }
       }
       x += dx * near; y += dy * near; z += dz * near; gone += near; turns++; last = hit;
-      if (path && path.length < 90) path.push(x, y, gone);
+      if (path) { path.push(x, y, gone); if (path.length > 90) break; }
       const wall = hit < many ? sides[hit] : null, { keeps, scatters } = wall ?? flats[hit - many]; let most = 0;
       for (let band = 0; band < MANY; band++) { energy[band] *= keeps[band]; if (energy[band] > most) most = energy[band]; }
       if (most < each * 3e-7) break;

@@ -1,3 +1,4 @@
+import { stampOf } from './clock';
 import type { Heard } from './sound/trace';
 
 interface Place { input: GainNode; output: GainNode; convolver: ConvolverNode; ends: number }
@@ -71,6 +72,6 @@ export class Engine {
     this.out!.connect(tap).connect(context.destination);
   }
   // The audio clock and the computer's, which this page and Discobot share.
-  timeAt(wall: number) { const context = this.context!, s = context.getOutputTimestamp(); return s.performanceTime && s.contextTime ? s.contextTime + (wall - performance.timeOrigin - s.performanceTime) / 1000 : context.currentTime + (wall - performance.timeOrigin - performance.now()) / 1000; }
-  wallAt(time: number) { const context = this.context!, s = context.getOutputTimestamp(); return s.performanceTime && s.contextTime ? performance.timeOrigin + s.performanceTime + (time - s.contextTime) * 1000 : performance.timeOrigin + performance.now() + (time - context.currentTime) * 1000; }
+  timeAt(wall: number) { const context = this.context!, s = stampOf(context); return s ? s.contextTime + (wall - performance.timeOrigin - s.performanceTime) / 1000 : context.currentTime + (wall - performance.timeOrigin - performance.now()) / 1000; }
+  wallAt(time: number) { const context = this.context!, s = stampOf(context); return s ? performance.timeOrigin + s.performanceTime + (time - s.contextTime) * 1000 : performance.timeOrigin + performance.now() + (time - context.currentTime) * 1000; }
 }

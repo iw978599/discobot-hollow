@@ -47,8 +47,8 @@ test('in Discobot it takes a voice, gives it back with its echo on time, and kee
   const seen = () => page.evaluate(() => (window as any).seen), hollow = page.frameLocator('#g');
   await expect.poll(async () => (await seen()).ready?.name).toBe('Hollow');
   await hollow.getByLabel('Put in this room').selectOption({ label: 'Drums' }); await expect.poll(async () => (await seen()).chosen).toBe('drums');
-  await expect.poll(async () => (await seen()).first, { timeout: 15_000 }).toBeGreaterThan(0); await page.waitForTimeout(1500);
-  const got = await seen(), ahead = got.click - got.first; console.log(`came back ${Math.round(ahead)} ms before it is heard, rang ${Math.round(got.tail - got.first)} ms, late ${got.late}`);
+  await expect.poll(async () => (await seen()).first, { timeout: 15_000 }).toBeGreaterThan(0).catch(async cause => { console.log(JSON.stringify(await seen())); throw cause; }); await page.waitForTimeout(1500);
+  const got = await seen(), ahead = got.clicks.find((at: number) => at > got.first - 300) - got.first; console.log(`came back ${Math.round(ahead)} ms before it is heard, rang ${Math.round(got.tail - got.first)} ms, late ${got.late}`);
   // It is played 150 ms early; the way from the sound to the ears takes some of that.
   expect(ahead).toBeGreaterThan(20); expect(ahead).toBeLessThan(150); expect(got.tail - got.first).toBeGreaterThan(700);
   await page.evaluate(() => (window as any).send({ type: 'getState', id: 1 })); await expect.poll(async () => (await seen()).states.at(-1)?.voice).toBe('drums');

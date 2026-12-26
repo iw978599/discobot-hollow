@@ -18,11 +18,12 @@ export class Plan {
     this.scale = Math.min((clientWidth - edge * 2) / w, (clientHeight - edge * 2) / d); this.left = clientWidth / 2 - (Math.min(...xs) + w / 2) * this.scale; this.top = clientHeight / 2 - (Math.min(...ys) + d / 2) * this.scale;
   }
   // After anything about the room has changed from outside.
-  show(): void { if (!this.dragging) this.fit(); const { corners } = this.page.room, now = `${corners.length} ${this.page.chosen}`; if (now !== this.kept || !this.handles.childElementCount) this.build(); else this.place(); this.draw(); }
+  show(): void { if (!this.dragging) this.fit(); const now = this.what(); if (now !== this.kept || !this.handles.childElementCount) this.build(); else this.place(); this.draw(); }
   private readonly spots: Array<{ element: HTMLElement; at: () => Point }> = [];
   private place(): void { for (const { element, at } of this.spots) { const [x, y] = at(); element.style.transform = `translate(${x}px, ${y}px)`; } }
+  private what() { return `${this.page.room.walls.join()} ${this.page.chosen}`; }
   private build(): void {
-    const { page } = this, focused = (document.activeElement as HTMLElement | null)?.dataset.spot; this.kept = `${page.room.corners.length} ${page.chosen}`; this.spots.length = 0; this.handles.replaceChildren();
+    const { page } = this, focused = (document.activeElement as HTMLElement | null)?.dataset.spot; this.kept = this.what(); this.spots.length = 0; this.handles.replaceChildren();
     const add = (name: string, label: string, at: () => Point, move: (by: Point, keys: boolean) => boolean, body?: Node, off = false) => {
       let from: { x: number; y: number } | null = null; let tidy = 0;
       const element = h('button', { type: 'button', class: name.replace(/\d+/, ''), 'data-spot': name, 'aria-label': label, title: label,
