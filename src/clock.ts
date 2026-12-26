@@ -1,12 +1,11 @@
-// Which moment of the audio clock is being heard, and when that is on the computer's. In Firefox on Linux, asking how long
-// sound takes to reach the speakers (getOutputTimestamp does, and outputLatency) while the sound is still starting can stop
-// the whole page for good. So there it is left alone at first, then asked now and then, and the rest is worked out here.
+// The audio clock beside the computer's. In Firefox on Linux, asking how long sound takes to reach the speakers (both
+// getOutputTimestamp and outputLatency do) can stop the whole page for good, so it is never asked there. Nothing is lost:
+// what goes to Discobot leaves before the speakers. Its audio clock moves in jumps, so the gap between the two is averaged.
 interface Stamp { contextTime: number; performanceTime: number }
-const careful = /firefox/i.test(navigator.userAgent), SETTLED = 1, EVERY = 2, known = new WeakMap<AudioContext, { latency: number; at: number }>();
+const careful = /firefox/i.test(navigator.userAgent), gaps = new WeakMap<AudioContext, number>();
 export function stampOf(context: AudioContext): Stamp | null {
   if (!careful) { const stamp = context.getOutputTimestamp?.(); return stamp?.performanceTime && stamp.contextTime ? { contextTime: stamp.contextTime, performanceTime: stamp.performanceTime } : null; }
-  const now = context.currentTime; let last = known.get(context);
-  if (now > SETTLED && context.state === 'running' && (!last || now - last.at > EVERY)) known.set(context, last = { latency: context.outputLatency || 0, at: now });
-  const contextTime = now - (last?.latency ?? 0);
-  return contextTime > 0 ? { contextTime, performanceTime: performance.now() } : null;
+  if (context.state !== 'running') return null;
+  const contextTime = context.currentTime, now = performance.now() - contextTime * 1000, was = gaps.get(context), gap = was === undefined || Math.abs(now - was) > 60 ? now : was + (now - was) * 0.03;
+  gaps.set(context, gap); return contextTime > 0 ? { contextTime, performanceTime: contextTime * 1000 + gap } : null;
 }
